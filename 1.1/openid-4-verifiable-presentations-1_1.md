@@ -64,7 +64,7 @@ This specification defines a mechanism on top of OAuth 2.0 [@!RFC6749] for reque
 
 OAuth 2.0 [@!RFC6749] is used as a base protocol as it provides the required rails to build a simple, secure, and developer-friendly Credential presentation layer on top of it. Moreover, implementers can, in a single interface, support Credential presentation and the issuance of Access Tokens for access to APIs based on Credentials in the Wallet. OpenID Connect [@!OpenID.Core] deployments can also extend their implementations using this specification with the ability to transport Credential Presentations. 
 
-This specification can also be combined with [@!SIOPv2], if implementers require OpenID Connect features, such as the issuance of Self-Issued ID Tokens [@!SIOPv2].
+This specification can also be combined with [@SIOPv2], if implementers require OpenID Connect features, such as the issuance of Self-Issued ID Tokens.
 
 Additionally, it defines how to use OpenID4VP in conjunction with the Digital Credentials API (DC API) [@!W3C.Digital_Credentials_API]. See section (#dc_api) for all requirements applicable to implementers of OpenID4VP over the DC API. Except where it explicitly references other sections of this specification, that section is self-contained, and its implementers can ignore the rest of the specification.
 
@@ -249,7 +249,7 @@ OpenID for Verifiable Presentations extends existing OAuth 2.0 mechanisms in the
 * A new query language, the Digital Credentials Query Language (DCQL), is defined to enable requesting Presentations in an easier and more flexible way. See (#dcql_query) for more details.
 * A new `dcql_query` Authorization Request parameter is defined to request Presentation of Credentials in the JSON-encoded DCQL format. See (#vp_token_request) for more details.
 * A new `vp_token` response parameter is defined to return Presentations with or without Holder Binding to the Verifier in either Authorization or Token Response depending on the Response Type. See (#response) for more details. 
-* New Response Types `vp_token` and `vp_token id_token` are defined to request Credentials to be returned in the Authorization Response (standalone or along with a Self-Issued ID Token [@!SIOPv2]). See (#response) for more details.
+* New Response Types `vp_token` and `vp_token id_token` are defined to request Credentials to be returned in the Authorization Response (standalone or along with an ID Token as defined in [@!OpenID.Core] or an extension of it, such as a Self-Issued ID Token [@SIOPv2]). See (#response) for more details.
 * A new OAuth 2.0 Response Mode `direct_post` is defined to support sending the response across devices, or when the size of the response exceeds the redirect URL character size limitation. See (#response_mode_post) for more details.
 * The `format` parameter is used throughout the protocol in order to enable customization according to the specific needs of a particular Credential format. Examples in (#format_specific_parameters) are given for Credential formats as specified in [@VC_DATA], [@ISO.18013-5], and [@!I-D.ietf-oauth-sd-jwt-vc].
 * The concept of a Client Identifier Prefix to enable deployments of this specification to use different mechanisms to obtain and validate metadata of the Verifier beyond the scope of [@!RFC6749].
@@ -533,9 +533,9 @@ The usage of the Response Mode `direct_post` (see (#response_mode_post)) in conj
 When the Verifier is sending a Request Object as defined in [@!RFC9101], the `aud` claim value depends on whether the recipient of the request can be identified by the Verifier or not:
 
 - the `aud` claim MUST be equal to the `issuer` parameter in the Wallet Metadata, when Dynamic Discovery is performed.
-- the `aud` claim MUST be "https://self-issued.me/v2", when Static Discovery metadata is used.
+- the `aud` claim MUST be "https://self-issued.me/v2", when Static Discovery metadata (see (#static-configuration-values-of-the-wallets)) is used.
 
-Note: "https://self-issued.me/v2" is a symbolic string and can be used as an `aud` claim value even when this specification is used standalone, without SIOPv2.
+Note: "https://self-issued.me/v2" is a symbolic string and can be used as an `aud` claim value even when this specification is used standalone, without SIOPv2 [@SIOPv2].
 
 ## Client Identifier Prefix and Verifier Metadata Management {#client_metadata_management}
 
@@ -1163,7 +1163,7 @@ consent, are defined in (#error-responses).
 
 A VP Token can be returned in the Authorization Response or the Token Response depending on the Response Type used. See (#response_type_vp_token) for more details.
 
-If the Response Type value is `vp_token`, the VP Token is returned in the Authorization Response. When the Response Type value is `vp_token id_token` and the `scope` parameter contains `openid`, the VP Token is returned in the Authorization Response alongside a Self-Issued ID Token as defined in [@!SIOPv2].
+If the Response Type value is `vp_token`, the VP Token is returned in the Authorization Response. When the Response Type value is `vp_token id_token` and the `scope` parameter contains `openid`, the VP Token is returned in the Authorization Response alongside an ID Token as defined in [@!OpenID.Core] or an extension of it, such as a Self-Issued ID Token as defined in [@SIOPv2].
 
 If the Response Type value is `code` (Authorization Code Grant Type), the VP Token is provided in the Token Response.
 
@@ -1727,7 +1727,7 @@ In the context of this specification, such a JWT MUST set the `typ` JOSE header 
 
 # Implementation Considerations
 
-## Static Configuration Values of the Wallets
+## Static Configuration Values of the Wallets {#static-configuration-values-of-the-wallets}
 
 This section lists profiles of this specification that define static configuration values for Wallets and defines one set of static configuration values that can be used by the Verifier when it is unable to perform Dynamic Discovery.
 
@@ -1864,7 +1864,6 @@ Note: If the Verifier's Response URI did not return a `redirect_uri` in step (6)
 Implementers should be aware that this specification uses several specifications that are not yet final specifications. Those specifications are:
 
 * OpenID Federation 1.0 draft -43 [@!OpenID.Federation]
-* SIOPv2 draft -13 [@!SIOPv2]
 * Selective Disclosure for JWTs (SD-JWT) draft -22 [@!I-D.ietf-oauth-selective-disclosure-jwt]
 * SD-JWT-based Verifiable Credentials (SD-JWT VC) draft -09 [@!I-D.ietf-oauth-sd-jwt-vc]
 * Fully-Specified Algorithms for JOSE and COSE draft -13 [@!I-D.ietf-jose-fully-specified-algorithms]
@@ -3446,13 +3445,13 @@ This section shows how SIOP and OpenID for Verifiable Presentations can be combi
 
 ## Request {#siop_request}
 
-The following is a non-normative example of a request that combines this specification and [@!SIOPv2].
+The following is a non-normative example of a request that combines this specification and [@SIOPv2].
 
 ```
 GET /authorize?
   response_type=vp_token%20id_token
   &scope=openid
-  &id_token_type=subject_signed
+  &id_token_type=subject_signed_id_token
   &client_id=x509_san_dns%3Aclient.example.org
   &redirect_uri=https%3A%2F%2Fclient.example.org%2Fcb
   &dcql_query=...
@@ -3463,7 +3462,7 @@ Host: wallet.example.com
 The differences to the example requests in the previous sections are:
 
 * `response_type` is set to `vp_token id_token`. This means the Wallet returns the `vp_token` parameter in the same response as the `id_token` parameter as described in (#response).
-* The request includes the `scope` parameter with value `openid` making this an OpenID Connect request. Additionally, the request also contains the parameter `id_token_type` with value `subject_signed` requesting a Self-Issuer ID Token, i.e., the request is a SIOP request.
+* The request includes the `scope` parameter with value `openid` making this an OpenID Connect request. Additionally, the request also contains the parameter `id_token_type` with value `subject_signed_id_token` requesting a Self-Issued ID Token, i.e., the request is a SIOP request.
 
 ## Response
 
@@ -3478,7 +3477,7 @@ Location: https://client.example.org/cb#
 
 In addition to the `vp_token`, it also contains an `id_token`.
 
-The following is a non-normative example of the payload of a Self-Issued ID Token [@!SIOPv2] contained in the above response:
+The following is a non-normative example of the payload of a Self-Issued ID Token [@SIOPv2] contained in the above response:
 
 ```json
 {
@@ -3774,6 +3773,7 @@ The technology described in this specification was made available from contribut
 
    -01
 
+   * Make the reference to SIOPv2 informative; `vp_token id_token` is now defined in terms of an ID Token per OpenID Connect Core or an extension of it such as SIOPv2; link the `aud` Static Discovery rule to the Static Configuration Values section; fix the `id_token_type` value in the SIOPv2 example
    * Clarify that a Wallet terminating request processing does not return a response to the Verifier
    * Clarify that a Wallet rejecting a request containing an unsupported `transaction_data` parameter uses the `invalid_transaction_data` error code if it returns an error response
    * Clarify that a W3C Verifiable Credential requested without Cryptographic Holder Binding is returned directly in the VP Token, without a Verifiable Presentation
