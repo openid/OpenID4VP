@@ -936,7 +936,7 @@ and for selecting credentials.
 For formats supporting Selective Disclosure, these rules support selecting a minimal
 dataset to fulfill the Verifier's request in a privacy-friendly manner
 (see (#privacy-considerations) for additional considerations). Wallets MUST NOT send
-Selectively Disclosable Claims that have not been selected according to the rules below.
+Selectively Disclosable Claims that have not been selected according to the rules below or Transaction Data that has not been requested (see (#transaction_data)).
 A single Presentation of a Credential MAY contain more than the claims selected in the
 particular DCQL Credential Query if the same Credential is selected with the additional
 claims in a separate Credential Query in the same request, or the additional claims are
@@ -2939,7 +2939,7 @@ The following is a non-normative example of the Verifiable Presentation in the `
 
 ISO/IEC 18013-5:2021 [@ISO.18013-5] defines a mobile driving license (mDL) Credential in the mobile document (mdoc) format. Although ISO/IEC 18013-5:2021 [@ISO.18013-5] is specific to mobile driving licenses (mDLs), the Credential format can be utilized with any type of Credential (or mdoc document types). The ISO/IEC 23220 series has extracted components from ISO/IEC 18013-5:2021 [@ISO.18013-5] that are common across document types to facilitate the profiling of the specification for other document types. The core data structures are shared between ISO/IEC 18013-5:2021 [@ISO.18013-5], ISO/IEC 23220-2 [@ISO.23220-2], ISO/IEC 23220-4 [@ISO.23220-4] which are encoded in CBOR and secured using COSE_Sign1.
 
-Every data element in an mdoc, identified by its `NameSpace` and `DataElementIdentifier`, is a Selectively Disclosable Claim. This applies both to data elements returned in the `IssuerSigned` structure (i.e., in `IssuerNameSpaces`) and to data elements returned in the `DeviceSigned` structure (i.e., in `DeviceNameSpaces`) [@ISO.18013-5]. Consequently, the Wallet MUST NOT include any data element in either structure that has not been selected according to the rules in (#dcql_query_lang_processing_rules).
+Every data element in an mdoc, identified by its `NameSpace` and `DataElementIdentifier`, is a Selectively Disclosable Claim. This applies both to data elements returned in the `IssuerSigned` structure (i.e., in `IssuerNameSpaces`) and to data elements returned in the `DeviceSigned` structure (i.e., in `DeviceNameSpaces`) [@ISO.18013-5].
 
 The Credential Format Identifier for Credentials in the mdoc format is `mso_mdoc`.
 
