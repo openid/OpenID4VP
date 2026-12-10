@@ -440,7 +440,7 @@ The following is a non-normative example of an Authorization Request with a Requ
 
 ```
 GET /authorize?
-  client_id=redirect_uri%3Ahttps%3A%2F%2Fclient.example.org%2Fcb
+  client_id=x509_san_dns%3Aclient.example.org
   &request=eyJrd...
 ```
 
@@ -448,11 +448,12 @@ Where the contents of the `request` query parameter consist of a base64url-encod
 
 ```json
 {
-  "iss": "redirect_uri:https://client.example.org/cb",
+  "iss": "x509_san_dns:client.example.org",
   "aud": "https://self-issued.me/v2",
   "response_type": "vp_token",
-  "client_id": "redirect_uri:https://client.example.org/cb",
-  "redirect_uri": "https//client.example.org/cb",
+  "response_mode": "fragment",
+  "client_id": "x509_san_dns:client.example.org",
+  "redirect_uri": "https://client.example.org/cb",
   "dcql_query": {
     "credentials": [
       {
@@ -1873,7 +1874,7 @@ Implementers should be aware that this specification uses several specifications
 * OpenID Federation 1.0 draft -43 [@!OpenID.Federation]
 * SIOPv2 draft -13 [@!SIOPv2]
 * Selective Disclosure for JWTs (SD-JWT) draft -22 [@!I-D.ietf-oauth-selective-disclosure-jwt]
-* SD-JWT-based Verifiable Credentials (SD-JWT VC) draft -09 [@!I-D.ietf-oauth-sd-jwt-vc]
+* SD-JWT-based Verifiable Credentials (SD-JWT VC) draft -28 [@!I-D.ietf-oauth-sd-jwt-vc]
 * Fully-Specified Algorithms for JOSE and COSE draft -13 [@!I-D.ietf-jose-fully-specified-algorithms]
 
 While breaking changes to the specifications referenced in this specification are not expected, should they occur, OpenID4VP implementations should continue to use the specifically referenced versions above in preference to the final versions, unless updated by a profile or new version of this specification.
@@ -3302,6 +3303,8 @@ If `require_cryptographic_holder_binding` is set to `false`, an SD-JWT without t
 
 The Credential Format Identifier is `dc+sd-jwt`.
 
+An SD-JWT Credential MUST match a version of [@!I-D.ietf-oauth-sd-jwt-vc], draft 9 or later, and SHOULD match <SD-JWT VC RFC TBD>.
+
 ### Example Credential
 
 The following is a non-normative example of the unsecured payload of an IETF SD-JWT VC that will be used throughout this section:
@@ -3375,15 +3378,15 @@ The following is a non-normative example of `client_metadata` request parameter 
 The following is an SD-JWT VC specific parameter in the `meta` parameter in a Credential Query as defined in (#credential_query).
 
 `vct_values`:
-: REQUIRED. A non-empty array of strings that specifies allowed values for the type of the requested Verifiable Credential. All elements in the array MUST be valid type identifiers as defined in [@!I-D.ietf-oauth-sd-jwt-vc]. To satisfy the Credential Query, a Credential MUST be of a type that is included in the `vct_values` array as defined in [@!I-D.ietf-oauth-sd-jwt-vc]. 
+: REQUIRED. A non-empty array of strings that specifies allowed values for the type of the requested Verifiable Credential. All elements in the array MUST be valid type identifiers as defined in [@!I-D.ietf-oauth-sd-jwt-vc].
 
-When a Wallet or Verifier needs to determine whether a Credential's type satisfies a Credential Query, it is RECOMMENDED to do so by evaluating if at least one of the following is true:
+When the Wallet or Verifier determines whether a Credential's type satisfies the Credential Query, as described in (#dcql_query_lang_processing_rules) and (#vp-token-validation) respectively, it is RECOMMENDED to do so by evaluating if at least one of the following is true:
 
 1. The value of the `vct` claim in the Credential is contained in the `vct_values` array.
 1. The `aka_vcts` claim is present and has at least one element that is contained in the `vct_values` array.
 1. There exists out of band information that the received `vct` value is interpreted as a match with at least one element in the `vct_values` array.
 
-Note: A Wallet can infer that a Credential satisfies the `vct_values` parameter via out-of-band mechanisms e.g., type extension, in the absence of an `aka_vcts` claim. However, because standard evaluation by the Verifier relies strictly on matching `vct` or `aka_vcts` values, such presentations could be subject to rejection. To preserve data minimization and avoid presentation failure, Wallets should only use out-of-band type resolution when it is known the Verifier will resolve it in the same way and accept the presentation.
+Note: A Wallet can infer that a Credential satisfies the `vct_values` parameter via out-of-band mechanisms e.g., type extension, in the absence of an `aka_vcts` claim. However, because standard evaluation by the Verifier relies strictly on matching `vct` or `aka_vcts` values, such presentations could be subject to rejection. To preserve data minimization and avoid presentation failures, explicit matching mechanisms SHOULD be preferred over implicit / out-of-band mechanisms in ecosystems, (i.e., by issuers).
 
 ### Presentation Response
 
@@ -3432,7 +3435,7 @@ The following outlines a suggested non-normative set of processing steps for SD-
 
 ##### Step 1: SD-JWT VC Processing
 
-- A receiver (holder or verifier) of an SD-JWT VCLD applies the processing rules outlined in Section 4 of [@!I-D.ietf-oauth-sd-jwt-vc], including verifying signatures, validity periods, status information, etc.
+- A receiver (holder or verifier) of an SD-JWT VCLD applies the processing rules outlined in Section 2.4 of [@!I-D.ietf-oauth-sd-jwt-vc], including verifying signatures, validity periods, status information, etc.
 - If the `vct` value is associated with any SD-JWT VC Type Metadata, schema validation of the entire SD-JWT VCLD is performed, including the nested `ld` claim.
 - Additionally, trust framework rules are applied, such as ensuring the Credential Issuer is authorized to issue SD-JWT VCLDs for the specified `vct` value.
 
@@ -3805,6 +3808,7 @@ The technology described in this specification was made available from contribut
    * Clarify that the Request URI response is unsigned (JWT with `alg` value `none`) when the Client Identifier Prefix in use requires unsigned requests
    * Clarified that Multi-RP-sig section means Verifier Info instead of attestations
    * Updated origin examples to remove trailing slash
+   * Fix the example of a Request Object passed by value: use a Client Identifier Prefix that permits signed requests, add the missing `response_mode` and fix the `redirect_uri` typo
    * Clarified that request_uri_method is a case-sensitive string
    * Clarify that a VP Token cannot be empty and that empty objects in VP Tokens cannot be used to signify an error response; an error response is returned instead
    * Editorial improvement of the `vp_token` section
@@ -3815,4 +3819,5 @@ The technology described in this specification was made available from contribut
    * Clarify that `invalid_request` is used when the `dcql_query` requests a Credential Format not included in the Verifier's `vp_formats_supported` metadata
    * fix inconsistency on the JAR fallback from post to get if unsupported
    * Define the terms Selective Disclosure and Selectively Disclosable Claim and add Credential Format specific rules on which claims are selectively disclosable
+   * Clarify doctype_value and vct_values matching
    * List `encrypted_response_enc_values_supported` in the Additional Verifier Metadata Parameters section
