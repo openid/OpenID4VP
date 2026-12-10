@@ -1761,6 +1761,7 @@ Implementers should be aware that this specification uses several specifications
 
 * OpenID Federation 1.0 draft -43 [@!OpenID.Federation]
 * SIOPv2 draft -13 [@!SIOPv2]
+* SD-JWT-based Verifiable Credentials (SD-JWT VC) draft -28 [@!I-D.ietf-oauth-sd-jwt-vc]
 * SD-JWT-based Verifiable Credentials (SD-JWT VC) draft -09 [@!I-D.ietf-oauth-sd-jwt-vc]
 * Fully-Specified Algorithms for JOSE and COSE draft -13 [@!I-D.ietf-jose-fully-specified-algorithms]
 
