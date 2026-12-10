@@ -3277,7 +3277,7 @@ When the Wallet or Verifier determines whether a Credential's type satisfies the
 1. The `aka_vcts` claim is present and has at least one element that is contained in the `vct_values` array.
 1. There exists out of band information that the received `vct` value is interpreted as a match with at least one element in the `vct_values` array.
 
-Note: A Wallet can infer that a Credential satisfies the `vct_values` parameter via out-of-band mechanisms e.g., type extension, in the absence of an `aka_vcts` claim. However, because standard evaluation by the Verifier relies strictly on matching `vct` or `aka_vcts` values, such presentations could be subject to rejection. To preserve data minimization and avoid presentation failure, Wallets should only use out-of-band type resolution when it is known the Verifier will resolve it in the same way and accept the presentation.
+Note: A Wallet can infer that a Credential satisfies the `vct_values` parameter via out-of-band mechanisms e.g., type extension, in the absence of an `aka_vcts` claim. However, because standard evaluation by the Verifier relies strictly on matching `vct` or `aka_vcts` values, such presentations could be subject to rejection. To preserve data minimization and avoid presentation failures, explicit matching mechanisms SHOULD be preferred over implicit / out-of-band mechanisms in ecosystems, (i.e., by issuers).
 
 ### Presentation Response
 
