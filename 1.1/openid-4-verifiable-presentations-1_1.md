@@ -2093,13 +2093,13 @@ If the Wallet has indications that the Verifier is requesting data that it is no
 
 ## Selective Disclosure {#selective-disclosure}
 
-Selective disclosure is a data minimization technique that allows for sharing only the specific information needed from
+Selective Disclosure is a data minimization technique that allows for sharing only the specific information needed from
 a Credential without revealing all of the claims contained in that Credential.
 
-The DCQL helps facilitate selective disclosure by allowing the Verifier to specify the claims it is interested in,
+The DCQL helps facilitate Selective Disclosure by allowing the Verifier to specify the claims it is interested in,
 allowing the Wallet to disclose only the claims that are relevant to the Verifier's request.
 
-Some Credential formats support selective disclosure and a salted-hash based approach is one common approach.
+Some Credential formats support Selective Disclosure and a salted-hash based approach is one common approach.
 
 ### DCQL Value Matching {#dcql-value-matching}
 
@@ -2126,12 +2126,12 @@ Verifiers SHOULD use DCQL queries that request only the minimal set of claims an
 
 ## Verifier-to-Verifier Unlinkable Presentations
 
-Even when using selective disclosure to reveal limited claims from a Credential to a Verifier, there are ways in which a Presentation could be linked to another Presentation in another session or a Presentation to another Verifier. For example, with Credential formats such as SD-JWT and mdoc, the Issuer signature on a Credential or the public key a Credential is bound to, can provide a Verifier with a way to link the Credential across different Presentations or sessions. In order to avoid such linking, a Wallet can use multiple instances of a Credential, each with unique Issuer signatures and associated public keys to limit this:
+Even when using Selective Disclosure to reveal limited claims from a Credential to a Verifier, there are ways in which a Presentation could be linked to another Presentation in another session or a Presentation to another Verifier. For example, with Credential formats such as SD-JWT and mdoc, the Issuer signature on a Credential or the public key a Credential is bound to, can provide a Verifier with a way to link the Credential across different Presentations or sessions. In order to avoid such linking, a Wallet can use multiple instances of a Credential, each with unique Issuer signatures and associated public keys to limit this:
 
  - a Wallet can use an issued Credential instance only once in a Presentation to a specific Verifier, before discarding the Credential, thus avoiding linking on the above basis ever occurring
  - a Wallet can apply a limited use policy for a specific instance of a Credential, perhaps only allowing it to be presented to the same Verifier to avoid Verifier to Verifier linkability
  
-Considerable discourse regarding unlinkability in salted-hash based selective disclosure mechanisms is provided in Section 10.1 of [@!I-D.ietf-oauth-selective-disclosure-jwt]. One technique mentioned to achieve some important unlinkability properties is the use of batch issuance, which is supported in [@!OpenID4VCI], with individual Credentials being presented only once.
+Considerable discourse regarding unlinkability in salted-hash based Selective Disclosure mechanisms is provided in Section 10.1 of [@!I-D.ietf-oauth-selective-disclosure-jwt]. One technique mentioned to achieve some important unlinkability properties is the use of batch issuance, which is supported in [@!OpenID4VCI], with individual Credentials being presented only once.
 
 ## No Fingerprinting of the End-User {#no_fingerprinting}
 
@@ -3408,7 +3408,7 @@ The following is a non-normative example of the unsecured payload of the Key Bin
 
 ### SD-JWT VCLD {#sd-jwt_vcld}
 
-SD-JWT VCLD (SD-JWT Verifiable Credentials with JSON-LD) extends the IETF SD-JWT VC [@!I-D.ietf-oauth-sd-jwt-vc] Credential format and allows to incorporate existing data models that use Linked Data, e.g., W3C VCDM [@?VC_DATA], while enabling a consistent and uncomplicated approach to selective disclosure.
+SD-JWT VCLD (SD-JWT Verifiable Credentials with JSON-LD) extends the IETF SD-JWT VC [@!I-D.ietf-oauth-sd-jwt-vc] Credential format and allows to incorporate existing data models that use Linked Data, e.g., W3C VCDM [@?VC_DATA], while enabling a consistent and uncomplicated approach to Selective Disclosure.
 
 Information contained in SD-JWT VCLD Credentials can be processed using a JSON-LD [@?JSON-LD] processor after the SD-JWT VC processing.
 
@@ -3446,11 +3446,11 @@ The following outlines a suggested non-normative set of processing steps for SD-
 
 #### Examples
 
-The following is a non-normative example of an unsecured payload of an SD-JWT VCLD (i.e., before applying the modifications to enable selective disclosure and before adding validity claims).
+The following is a non-normative example of an unsecured payload of an SD-JWT VCLD (i.e., before applying the modifications to enable Selective Disclosure and before adding validity claims).
 
 <{{examples/sd_jwt_vcld/01/user_claims.json}}
 
-The following payload would be used in the SD-JWT after encoding the payload above and enabling selective disclosure on the End-User specific claims within `credentialSubject`:
+The following payload would be used in the SD-JWT after encoding the payload above and enabling Selective Disclosure on the End-User specific claims within `credentialSubject`:
 
 <{{examples/sd_jwt_vcld/01/sd_jwt_payload.json}}
 
