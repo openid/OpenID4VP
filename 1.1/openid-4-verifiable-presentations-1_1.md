@@ -1864,7 +1864,6 @@ Note: If the Verifier's Response URI did not return a `redirect_uri` in step (6)
 
 Implementers should be aware that this specification uses several specifications that are not yet final specifications. Those specifications are:
 
-* OpenID Federation 1.0 draft -43 [@!OpenID.Federation]
 * Selective Disclosure for JWTs (SD-JWT) draft -22 [@!I-D.ietf-oauth-selective-disclosure-jwt]
 * SD-JWT-based Verifiable Credentials (SD-JWT VC) draft -28 [@!I-D.ietf-oauth-sd-jwt-vc]
 * Fully-Specified Algorithms for JOSE and COSE draft -13 [@!I-D.ietf-jose-fully-specified-algorithms]
@@ -2414,7 +2413,7 @@ Ecosystems intending to use trusted authority mechanisms SHOULD ensure that the 
         </front>
 </reference>
 
-<reference anchor="OpenID.Federation" target="https://openid.net/specs/openid-federation-1_0-43.html">
+<reference anchor="OpenID.Federation" target="https://openid.net/specs/openid-federation-1_0.html">
         <front>
           <title>OpenID Federation 1.0</title>
 	  <author fullname="R. Hedberg, Ed.">
@@ -2423,7 +2422,7 @@ Ecosystems intending to use trusted authority mechanisms SHOULD ensure that the 
           <author fullname="Michael B. Jones">
             <organization>Self-Issued Consulting</organization>
           </author>
-          <author fullname="A. Solberg">
+          <author fullname="A.Å. Solberg">
             <organization>Sikt</organization>
           </author>
           <author fullname="John Bradley">
@@ -2435,7 +2434,7 @@ Ecosystems intending to use trusted authority mechanisms SHOULD ensure that the 
           <author fullname="Vladimir Dzhuvinov">
             <organization>Connect2id</organization>
           </author>
-          <date day="2" month="June" year="2025"/>
+          <date day="17" month="February" year="2026"/>
         </front>
 </reference>
 
@@ -3776,6 +3775,7 @@ The technology described in this specification was made available from contribut
 
    -01
 
+   * Update OpenID Federation 1.0 reference to the final specification and remove it from the list of pre-final specifications
    * Make the reference to SIOPv2 informative; `vp_token id_token` is now defined in terms of an ID Token per OpenID Connect Core or an extension of it such as SIOPv2; link the `aud` Static Discovery rule to the Static Configuration Values section; fix the `id_token_type` value in the SIOPv2 example
    * Clarify that a Wallet terminating request processing does not return a response to the Verifier
    * Clarify that a Wallet rejecting a request containing an unsupported `transaction_data` parameter uses the `invalid_transaction_data` error code if it returns an error response
