@@ -1864,7 +1864,6 @@ Note: If the Verifier's Response URI did not return a `redirect_uri` in step (6)
 
 Implementers should be aware that this specification uses several specifications that are not yet final specifications. Those specifications are:
 
-* Selective Disclosure for JWTs (SD-JWT) draft -22 [@!I-D.ietf-oauth-selective-disclosure-jwt]
 * SD-JWT-based Verifiable Credentials (SD-JWT VC) draft -28 [@!I-D.ietf-oauth-sd-jwt-vc]
 * Fully-Specified Algorithms for JOSE and COSE draft -13 [@!I-D.ietf-jose-fully-specified-algorithms]
 
@@ -2122,7 +2121,7 @@ Even when using selective disclosure to reveal limited claims from a Credential 
  - a Wallet can use an issued Credential instance only once in a Presentation to a specific Verifier, before discarding the Credential, thus avoiding linking on the above basis ever occurring
  - a Wallet can apply a limited use policy for a specific instance of a Credential, perhaps only allowing it to be presented to the same Verifier to avoid Verifier to Verifier linkability
  
-Considerable discourse regarding unlinkability in salted-hash based selective disclosure mechanisms is provided in Section 10.1 of [@!I-D.ietf-oauth-selective-disclosure-jwt]. One technique mentioned to achieve some important unlinkability properties is the use of batch issuance, which is supported in [@!OpenID4VCI], with individual Credentials being presented only once.
+Considerable discourse regarding unlinkability in salted-hash based selective disclosure mechanisms is provided in Section 10.1 of [@!RFC9901]. One technique mentioned to achieve some important unlinkability properties is the use of batch issuance, which is supported in [@!OpenID4VCI], with individual Credentials being presented only once.
 
 ## No Fingerprinting of the End-User {#no_fingerprinting}
 
@@ -3281,7 +3280,7 @@ CBOR diagnostic:
 
 This section defines how Credentials complying with [@!I-D.ietf-oauth-sd-jwt-vc] can be presented to the Verifier using this specification.
 
-If `require_cryptographic_holder_binding` is set to `true` in the Credential Query, the Wallet MUST return an SD-JWT [@!I-D.ietf-oauth-selective-disclosure-jwt] with a Key Binding JWT (SD-JWT+KB) as the Verifiable Presentation. SD-JWTs that do not support Holder Binding (i.e., do not have a `cnf` Claim) cannot be returned in this case.
+If `require_cryptographic_holder_binding` is set to `true` in the Credential Query, the Wallet MUST return an SD-JWT [@!RFC9901] with a Key Binding JWT (SD-JWT+KB) as the Verifiable Presentation. SD-JWTs that do not support Holder Binding (i.e., do not have a `cnf` Claim) cannot be returned in this case.
 If `require_cryptographic_holder_binding` is set to `false`, an SD-JWT without the Key Binding JWT MAY be returned.
 
 ### Format Identifier
@@ -3375,7 +3374,7 @@ Note: A Wallet can infer that a Credential satisfies the `vct_values` parameter 
 
 ### Presentation Response
 
-Each Presentation is represented as a string containing an SD-JWT or SD-JWT+KB in the compact serialized format defined in Section 4 of [@!I-D.ietf-oauth-selective-disclosure-jwt]. The JWS JSON Serialization defined in Section 8 of [@!I-D.ietf-oauth-selective-disclosure-jwt] MUST NOT be used with the `dc+sd-jwt` Credential Format Identifier.
+Each Presentation is represented as a string containing an SD-JWT or SD-JWT+KB in the compact serialized format defined in Section 4 of [@!RFC9901]. The JWS JSON Serialization defined in Section 8 of [@!RFC9901] MUST NOT be used with the `dc+sd-jwt` Credential Format Identifier.
 
 A non-normative example DCQL query using the SD-JWT VC format is shown in (#dcql_query_example).
 The respective response is shown in (#response_dcql_query).
@@ -3439,7 +3438,7 @@ The following payload would be used in the SD-JWT after encoding the payload abo
 
 <{{examples/sd_jwt_vcld/01/sd_jwt_payload.json}}
 
-Note: The decision which claims to make selectively disclosable is up to the Issuer of the Credential. Considerations can be found in Section 6 and Section 9.7 of [@!I-D.ietf-oauth-selective-disclosure-jwt].
+Note: The decision which claims to make selectively disclosable is up to the Issuer of the Credential. Considerations can be found in Section 6 and Section 9.7 of [@!RFC9901].
 
 # Combining this specification with SIOPv2
 
@@ -3775,6 +3774,7 @@ The technology described in this specification was made available from contribut
 
    -01
 
+   * Update SD-JWT reference to RFC 9901 and remove it from the list of pre-final specifications
    * Update OpenID Federation 1.0 reference to the final specification and remove it from the list of pre-final specifications
    * Make the reference to SIOPv2 informative; `vp_token id_token` is now defined in terms of an ID Token per OpenID Connect Core or an extension of it such as SIOPv2; link the `aud` Static Discovery rule to the Static Configuration Values section; fix the `id_token_type` value in the SIOPv2 example
    * Clarify that a Wallet terminating request processing does not return a response to the Verifier
