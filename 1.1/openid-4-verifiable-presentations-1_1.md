@@ -126,7 +126,7 @@ Selective Disclosure:
 : The ability of the Holder to present only a subset of the claims contained in a Credential to a Verifier, without revealing the other claims contained in that Credential. See (#selective-disclosure) for privacy considerations.
 
 Selectively Disclosable Claim:
-: A claim that is only included in a Presentation if it was explicitly requested by the Verifier. Claims that are not selectively disclosable are always included in a Presentation of the Credential containing them, regardless of whether they were requested. Which claims are selectively disclosable depends on the Credential Format and on the Credential itself.
+: A claim that can be omitted from a Presentation of the Credential containing it. Claims that are not selectively disclosable are always included in a Presentation of that Credential. Which claims are selectively disclosable depends on the Credential Format and on the Credential itself.
 
 VP Token:
 : An artifact containing one or more Presentations returned as a response to an Authorization Request. The structure of VP Tokens is defined in (#response-parameters).

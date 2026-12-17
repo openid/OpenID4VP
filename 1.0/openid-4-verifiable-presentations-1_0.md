@@ -941,7 +941,7 @@ and for selecting credentials.
 For formats supporting Selective Disclosure, these rules support selecting a minimal
 dataset to fulfill the Verifier's request in a privacy-friendly manner
 (see (#privacy-considerations) for additional considerations). Wallets MUST NOT send
-Selectively Disclosable Claims that have not been selected according to the rules below or Transaction Data that has not been requested (see (#transaction_data)).
+Selectively Disclosable Claims that have not been selected according to the rules below, except for claims that are returned as a result of processing transaction data requested by the Verifier (see (#transaction_data)).
 A single Presentation of a Credential MAY contain more than the claims selected in the
 particular DCQL Credential Query if the same Credential is selected with the additional
 claims in a separate Credential Query in the same request, or the additional claims are
@@ -3222,7 +3222,7 @@ CBOR diagnostic:
 
 This section defines how Credentials complying with [@!I-D.ietf-oauth-sd-jwt-vc] can be presented to the Verifier using this specification.
 
-A claim (including an array element) is a Selectively Disclosable Claim if it is contained in a Disclosure as defined in [@!I-D.ietf-oauth-selective-disclosure-jwt]. When a Selectively Disclosable Claim nested in a selectively disclosable object or array is selected, the Disclosures of all parent objects or arrays of that claim are necessary to process it and are therefore also included in the Presentation, as described in [@!I-D.ietf-oauth-selective-disclosure-jwt]. Claims that are contained in plaintext in the Issuer-signed JWT are not Selectively Disclosable Claims and are always included in a Presentation.
+A claim (including an array element) is a Selectively Disclosable Claim if it is contained in a Disclosure as defined in [@!I-D.ietf-oauth-selective-disclosure-jwt]. When a Selectively Disclosable Claim nested in a selectively disclosable object or array is selected, the Disclosures of all parent objects or arrays of that claim are necessary to process it and are therefore also included in the Presentation, together with any claims in those Disclosures that do not have a Disclosure of their own, as described in [@!I-D.ietf-oauth-selective-disclosure-jwt]. Claims that are contained in plaintext in the Issuer-signed JWT are not Selectively Disclosable Claims and are always included in a Presentation.
 
 If `require_cryptographic_holder_binding` is set to `true` in the Credential Query, the Wallet MUST return an SD-JWT [@!I-D.ietf-oauth-selective-disclosure-jwt] with a Key Binding JWT (SD-JWT+KB) as the Verifiable Presentation. SD-JWTs that do not support Holder Binding (i.e., do not have a `cnf` Claim) cannot be returned in this case.
 If `require_cryptographic_holder_binding` is set to `false`, an SD-JWT without the Key Binding JWT MAY be returned.
