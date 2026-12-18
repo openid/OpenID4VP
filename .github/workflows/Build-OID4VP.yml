@@ -11,6 +11,13 @@ jobs:
         runs-on: ubuntu-latest
         steps:
           - uses: actions/checkout@v4
+          - name: Check for CR line endings
+            run: |
+                # Lists each tracked text file containing a CR, with its count of affected lines
+                if git grep -cI $'\r'; then
+                  echo "::error::The files listed above contain CR (CRLF) line endings; this repository uses LF only"
+                  exit 1
+                fi
           - name: 1.0 Run the build process with Docker
             run: |
                 docker run \
