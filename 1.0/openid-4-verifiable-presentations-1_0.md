@@ -126,6 +126,12 @@ Origin:
 Presentation:
 : Data that is presented to a specific Verifier, derived from a Credential. In this specification, Presentations are usually Verifiable Presentations including Holder Binding (as defined below), but may also be Presentations without Holder Binding (discussed in (#nkb-credentials)).
 
+Selective Disclosure:
+: The ability of the Holder to present only a subset of the claims contained in a Credential to a Verifier, without revealing the other claims contained in that Credential. See (#selective-disclosure) for privacy considerations.
+
+Selectively Disclosable Claim:
+: A claim that can be omitted from a Presentation of the Credential containing it. Claims that are not selectively disclosable are always included in a Presentation of that Credential. Which claims are selectively disclosable depends on the Credential Format and on the Credential itself.
+
 VP Token:
 : An artifact containing one or more Presentations returned as a response to an Authorization Request. The structure of VP Tokens is defined in (#response-parameters).
 
@@ -932,20 +938,21 @@ When conversion according to these rules is not clearly defined, behavior is out
 The following section describes the logic that applies for selecting claims 
 and for selecting credentials.
 
-For formats supporting selective disclosure, these rules support selecting a minimal
+For formats supporting Selective Disclosure, these rules support selecting a minimal
 dataset to fulfill the Verifier's request in a privacy-friendly manner
 (see (#privacy-considerations) for additional considerations). Wallets MUST NOT send
-selectively disclosable claims that have not been selected according to the rules below.
+Selectively Disclosable Claims that have not been selected according to the rules below, except for claims that are returned as a result of processing transaction data requested by the Verifier (see (#transaction_data)).
 A single Presentation of a Credential MAY contain more than the claims selected in the
 particular DCQL Credential Query if the same Credential is selected with the additional
 claims in a separate Credential Query in the same request, or the additional claims are
-not selectively disclosable.
+not Selectively Disclosable Claims. Which claims are Selectively Disclosable Claims for a
+particular Credential Format is defined in (#format_specific_parameters).
 
 ### Selecting Claims {#selecting_claims}
 
 The following rules apply for selecting claims via `claims` and `claim_sets`:
 
-- If `claims` is absent, the Verifier is requesting no claims that are selectively disclosable; the Wallet MUST
+- If `claims` is absent, the Verifier is requesting no Selectively Disclosable Claims; the Wallet MUST
   return only the claims that are mandatory to present (e.g., SD-JWT and Key Binding JWT for a Credential
   of format IETF SD-JWT VC).
 - If `claims` is present, but `claim_sets` is absent,
@@ -988,7 +995,7 @@ deviate. Non-exhaustive examples of such reasons are:
 If the Wallet cannot deliver all claims requested by the Verifier
 according to these rules, it MUST NOT return the respective Credential.
 
-For Credential Formats that do not support selective disclosure, the case of both `claims`
+For Credential Formats that do not support Selective Disclosure, the case of both `claims`
 and `claim_sets` being absent is interpreted as requesting a presentation of the "full credential"
 since all claims are mandatory to present.
 
@@ -2022,13 +2029,13 @@ If the Wallet has indications that the Verifier is requesting data that it is no
 
 ## Selective Disclosure {#selective-disclosure}
 
-Selective disclosure is a data minimization technique that allows for sharing only the specific information needed from
+Selective Disclosure is a data minimization technique that allows for sharing only the specific information needed from
 a Credential without revealing all of the claims contained in that Credential.
 
-The DCQL helps facilitate selective disclosure by allowing the Verifier to specify the claims it is interested in,
+The DCQL helps facilitate Selective Disclosure by allowing the Verifier to specify the claims it is interested in,
 allowing the Wallet to disclose only the claims that are relevant to the Verifier's request.
 
-Some Credential formats support selective disclosure and a salted-hash based approach is one common approach.
+Some Credential formats support Selective Disclosure and a salted-hash based approach is one common approach.
 
 ### DCQL Value Matching {#dcql-value-matching}
 
@@ -2055,12 +2062,12 @@ Verifiers SHOULD use DCQL queries that request only the minimal set of claims an
 
 ## Verifier-to-Verifier Unlinkable Presentations
 
-Even when using selective disclosure to reveal limited claims from a Credential to a Verifier, there are ways in which a Presentation could be linked to another Presentation in another session or a Presentation to another Verifier. For example, with Credential formats such as SD-JWT and mdoc, the Issuer signature on a Credential or the public key a Credential is bound to, can provide a Verifier with a way to link the Credential across different Presentations or sessions. In order to avoid such linking, a Wallet can use multiple instances of a Credential, each with unique Issuer signatures and associated public keys to limit this:
+Even when using Selective Disclosure to reveal limited claims from a Credential to a Verifier, there are ways in which a Presentation could be linked to another Presentation in another session or a Presentation to another Verifier. For example, with Credential formats such as SD-JWT and mdoc, the Issuer signature on a Credential or the public key a Credential is bound to, can provide a Verifier with a way to link the Credential across different Presentations or sessions. In order to avoid such linking, a Wallet can use multiple instances of a Credential, each with unique Issuer signatures and associated public keys to limit this:
 
  - a Wallet can use an issued Credential instance only once in a Presentation to a specific Verifier, before discarding the Credential, thus avoiding linking on the above basis ever occurring
  - a Wallet can apply a limited use policy for a specific instance of a Credential, perhaps only allowing it to be presented to the same Verifier to avoid Verifier to Verifier linkability
  
-Considerable discourse regarding unlinkability in salted-hash based selective disclosure mechanisms is provided in Section 10.1 of [@!I-D.ietf-oauth-selective-disclosure-jwt]. One technique mentioned to achieve some important unlinkability properties is the use of batch issuance, which is supported in [@!OpenID4VCI], with individual Credentials being presented only once.
+Considerable discourse regarding unlinkability in salted-hash based Selective Disclosure mechanisms is provided in Section 10.1 of [@!I-D.ietf-oauth-selective-disclosure-jwt]. One technique mentioned to achieve some important unlinkability properties is the use of batch issuance, which is supported in [@!OpenID4VCI], with individual Credentials being presented only once.
 
 ## No Fingerprinting of the End-User {#no_fingerprinting}
 
@@ -2685,6 +2692,8 @@ OpenID for Verifiable Presentations is Credential Format agnostic, i.e., it is d
 
 The following sections define the Credential Format specific parameters and rules for W3C Verifiable Credentials compliant to the [@VC_DATA] specification and for W3C Verifiable Presentations of such Credentials.
 
+Credentials with the Credential Format Identifier `jwt_vc_json` do not contain Selectively Disclosable Claims. For Credentials with the Credential Format Identifier `ldp_vc`, which claims are Selectively Disclosable Claims depends on the Data Integrity cryptosuite [@VC_DATA_INTEGRITY] used.
+
 If `require_cryptographic_holder_binding` is set to `true` in the Credential Query, the Wallet MUST return a Verifiable Presentation of a Verifiable Credential. If set to `false`, a Verifiable Credential without Holder Binding MUST be returned, i.e., the Wallet includes the Verifiable Credential itself directly in the VP Token, without wrapping it in a Verifiable Presentation.
 
 ### Parameters in the `meta` parameter in Credential Query
@@ -2857,6 +2866,8 @@ The following is a non-normative example of the Verifiable Presentation in the `
 ## Mobile Documents or mdocs (ISO/IEC 18013 and ISO/IEC 23220 series) {#mdocs}
 
 ISO/IEC 18013-5:2021 [@ISO.18013-5] defines a mobile driving license (mDL) Credential in the mobile document (mdoc) format. Although ISO/IEC 18013-5:2021 [@ISO.18013-5] is specific to mobile driving licenses (mDLs), the Credential format can be utilized with any type of Credential (or mdoc document types). The ISO/IEC 23220 series has extracted components from ISO/IEC 18013-5:2021 [@ISO.18013-5] that are common across document types to facilitate the profiling of the specification for other document types. The core data structures are shared between ISO/IEC 18013-5:2021 [@ISO.18013-5], ISO/IEC 23220-2 [@ISO.23220-2], ISO/IEC 23220-4 [@ISO.23220-4] which are encoded in CBOR and secured using COSE_Sign1.
+
+Every data element in an mdoc, identified by its `NameSpace` and `DataElementIdentifier`, is a Selectively Disclosable Claim. This applies both to data elements returned in the `IssuerSigned` structure (i.e., in `IssuerNameSpaces`) and to data elements returned in the `DeviceSigned` structure (i.e., in `DeviceNameSpaces`) [@ISO.18013-5].
 
 The Credential Format Identifier for Credentials in the mdoc format is `mso_mdoc`.
 
@@ -3210,6 +3221,8 @@ CBOR diagnostic:
 
 This section defines how Credentials complying with [@!I-D.ietf-oauth-sd-jwt-vc] can be presented to the Verifier using this specification.
 
+A claim (including an array element) is a Selectively Disclosable Claim if it is contained in a Disclosure as defined in [@!I-D.ietf-oauth-selective-disclosure-jwt]. When a Selectively Disclosable Claim nested in a selectively disclosable object or array is selected, the Disclosures of all parent objects or arrays of that claim are necessary to process it and are therefore also included in the Presentation, together with any claims in those Disclosures that do not have a Disclosure of their own, as described in [@!I-D.ietf-oauth-selective-disclosure-jwt]. Claims that are contained in plaintext in the Issuer-signed JWT are not Selectively Disclosable Claims and are always included in a Presentation.
+
 If `require_cryptographic_holder_binding` is set to `true` in the Credential Query, the Wallet MUST return an SD-JWT [@!I-D.ietf-oauth-selective-disclosure-jwt] with a Key Binding JWT (SD-JWT+KB) as the Verifiable Presentation. SD-JWTs that do not support Holder Binding (i.e., do not have a `cnf` Claim) cannot be returned in this case.
 If `require_cryptographic_holder_binding` is set to `false`, an SD-JWT without the Key Binding JWT MAY be returned.
 
@@ -3322,7 +3335,7 @@ The following is a non-normative example of the unsecured payload of the Key Bin
 
 ### SD-JWT VCLD {#sd-jwt_vcld}
 
-SD-JWT VCLD (SD-JWT Verifiable Credentials with JSON-LD) extends the IETF SD-JWT VC [@!I-D.ietf-oauth-sd-jwt-vc] Credential format and allows to incorporate existing data models that use Linked Data, e.g., W3C VCDM [@?VC_DATA], while enabling a consistent and uncomplicated approach to selective disclosure.
+SD-JWT VCLD (SD-JWT Verifiable Credentials with JSON-LD) extends the IETF SD-JWT VC [@!I-D.ietf-oauth-sd-jwt-vc] Credential format and allows to incorporate existing data models that use Linked Data, e.g., W3C VCDM [@?VC_DATA], while enabling a consistent and uncomplicated approach to Selective Disclosure.
 
 Information contained in SD-JWT VCLD Credentials can be processed using a JSON-LD [@?JSON-LD] processor after the SD-JWT VC processing.
 
@@ -3360,11 +3373,11 @@ The following outlines a suggested non-normative set of processing steps for SD-
 
 #### Examples
 
-The following is a non-normative example of an unsecured payload of an SD-JWT VCLD (i.e., before applying the modifications to enable selective disclosure and before adding validity claims).
+The following is a non-normative example of an unsecured payload of an SD-JWT VCLD (i.e., before applying the modifications to enable Selective Disclosure and before adding validity claims).
 
 <{{examples/sd_jwt_vcld/01/user_claims.json}}
 
-The following payload would be used in the SD-JWT after encoding the payload above and enabling selective disclosure on the End-User specific claims within `credentialSubject`:
+The following payload would be used in the SD-JWT after encoding the payload above and enabling Selective Disclosure on the End-User specific claims within `credentialSubject`:
 
 <{{examples/sd_jwt_vcld/01/sd_jwt_payload.json}}
 
@@ -3733,6 +3746,7 @@ The technology described in this specification was made available from contribut
    * Clarify doctype_value and vct_values matching
    * List `encrypted_response_enc_values_supported` in the Additional Verifier Metadata Parameters section
    * Allow special matching rules on a credential type basis (age_over_NN)
+   * Define the terms Selective Disclosure and Selectively Disclosable Claim and add Credential Format specific rules on which claims are selectively disclosable
    
 -final
    
