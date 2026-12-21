@@ -687,6 +687,8 @@ The following is a non-normative example of a payload for a request object:
 
 The Wallet MUST process the request as defined in [@RFC9101]. The Wallet SHOULD NOT follow HTTP redirects and SHOULD treat them as an error response (see (#http_redirects)). Additionally, if the Wallet passed a `wallet_nonce` in the POST request, the Wallet MUST validate whether the request object contains the respective nonce value in a `wallet_nonce` claim. If it does not, the Wallet MUST terminate request processing.
 
+If the Request Object cannot be decrypted or its signature cannot be validated, the Wallet MUST terminate request processing, unless it knows the Redirect URI or Response URI of the Verifier independently of the Request Object, for example because the Verifier is pre-registered. In that case an error returned to the Verifier uses the error code `invalid_request_object` as defined in [@RFC9101]. The same applies to a Request Object retrieved using the HTTP GET method and to a Request Object passed by value. This does not apply to OpenID4VP over the Digital Credentials API, where the response is returned through the platform as described in (#dc_api_response); see (#privacy-dc-api-error) for privacy considerations on returning errors.
+
 The Wallet MUST extract the set of Authorization Request parameters from the Request Object. The Wallet MUST only use the parameters in this Request Object, even if the same parameter was provided in an Authorization Request query parameter. The Client Identifier value in the `client_id` Authorization Request parameter and the Request Object `client_id` claim value MUST be identical, including the Client Identifier Prefix. If any of these conditions are not met, the Wallet MUST terminate request processing.
 
 When this specification requires the Wallet to terminate request processing (or terminate the process), the Wallet stops processing the request and MUST NOT return an Authorization Response or Authorization Error Response to the Verifier. In these situations, the Wallet was unable to obtain an authentic Authorization Request, so there is no trusted endpoint to which an Authorization Error Response could be sent.
@@ -1557,6 +1559,8 @@ This document also defines the following additional error codes and error descri
 `wallet_unavailable`:
 
 - The Wallet appears to be unavailable and therefore unable to respond to the request. It can be useful in situations where the user agent cannot invoke the Wallet and another component receives the request while the End-User wishes to continue the journey on the Verifier website. For example, this applies when using claimed HTTPS URIs handled by the Wallet provider in case the platform cannot or does not translate the URI into a platform intent to invoke the Wallet. In this case, the Wallet provider would return the Authorization Error Response to the Verifier and might redirect the user agent back to the Verifier website.
+
+Note: Error codes defined by OAuth 2.0 extensions that are used with this specification also apply, for example `invalid_request_object` as defined in [@RFC9101] (see (#request-uri-response)).
 
 ## VP Token Validation
 
@@ -3717,6 +3721,8 @@ The technology described in this specification was made available from contribut
 
 -31
 
+   * Clarify that the Wallet terminates request processing if a Request Object cannot be decrypted or its signature cannot be validated, unless it knows the Redirect URI or Response URI of the Verifier independently of the Request Object
+   * Clarify that error codes defined by OAuth 2.0 extensions apply, for example `invalid_request_object` defined in JAR
    * Make the reference to SIOPv2 informative; `vp_token id_token` is now defined in terms of an ID Token per OpenID Connect Core or an extension of it such as SIOPv2; link the `aud` Static Discovery rule to the Static Configuration Values section; fix the `id_token_type` value in the SIOPv2 example
    * Clarify that a Wallet terminating request processing does not return a response to the Verifier
    * Clarify that a Wallet rejecting a request containing an unsupported `transaction_data` parameter uses the `invalid_transaction_data` error code if it returns an error response
