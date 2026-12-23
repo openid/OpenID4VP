@@ -1871,10 +1871,7 @@ Note: If the Verifier's Response URI did not return a `redirect_uri` in step (6)
 
 Implementers should be aware that this specification uses several specifications that are not yet final specifications. Those specifications are:
 
-* OpenID Federation 1.0 draft -43 [@!OpenID.Federation]
-* Selective Disclosure for JWTs (SD-JWT) draft -22 [@!I-D.ietf-oauth-selective-disclosure-jwt]
 * SD-JWT-based Verifiable Credentials (SD-JWT VC) draft -28 [@!I-D.ietf-oauth-sd-jwt-vc]
-* Fully-Specified Algorithms for JOSE and COSE draft -13 [@!I-D.ietf-jose-fully-specified-algorithms]
 
 While breaking changes to the specifications referenced in this specification are not expected, should they occur, OpenID4VP implementations should continue to use the specifically referenced versions above in preference to the final versions, unless updated by a profile or new version of this specification.
 
@@ -2130,7 +2127,7 @@ Even when using Selective Disclosure to reveal limited claims from a Credential 
  - a Wallet can use an issued Credential instance only once in a Presentation to a specific Verifier, before discarding the Credential, thus avoiding linking on the above basis ever occurring
  - a Wallet can apply a limited use policy for a specific instance of a Credential, perhaps only allowing it to be presented to the same Verifier to avoid Verifier to Verifier linkability
  
-Considerable discourse regarding unlinkability in salted-hash based Selective Disclosure mechanisms is provided in Section 10.1 of [@!I-D.ietf-oauth-selective-disclosure-jwt]. One technique mentioned to achieve some important unlinkability properties is the use of batch issuance, which is supported in [@!OpenID4VCI], with individual Credentials being presented only once.
+Considerable discourse regarding unlinkability in salted-hash based selective disclosure mechanisms is provided in Section 10.1 of [@!RFC9901]. One technique mentioned to achieve some important unlinkability properties is the use of batch issuance, which is supported in [@!OpenID4VCI], with individual Credentials being presented only once.
 
 ## No Fingerprinting of the End-User {#no_fingerprinting}
 
@@ -2421,7 +2418,7 @@ Ecosystems intending to use trusted authority mechanisms SHOULD ensure that the 
         </front>
 </reference>
 
-<reference anchor="OpenID.Federation" target="https://openid.net/specs/openid-federation-1_0-43.html">
+<reference anchor="OpenID.Federation" target="https://openid.net/specs/openid-federation-1_0.html">
         <front>
           <title>OpenID Federation 1.0</title>
 	  <author fullname="R. Hedberg, Ed.">
@@ -2430,7 +2427,7 @@ Ecosystems intending to use trusted authority mechanisms SHOULD ensure that the 
           <author fullname="Michael B. Jones">
             <organization>Self-Issued Consulting</organization>
           </author>
-          <author fullname="A. Solberg">
+          <author fullname="A.Å. Solberg">
             <organization>Sikt</organization>
           </author>
           <author fullname="John Bradley">
@@ -2442,7 +2439,7 @@ Ecosystems intending to use trusted authority mechanisms SHOULD ensure that the 
           <author fullname="Vladimir Dzhuvinov">
             <organization>Connect2id</organization>
           </author>
-          <date day="2" month="June" year="2025"/>
+          <date day="17" month="February" year="2026"/>
         </front>
 </reference>
 
@@ -2953,8 +2950,8 @@ Some document types support some transaction data ((#transaction_data)) to be pr
 
 The `vp_formats_supported` parameter of the Verifier metadata or Wallet metadata MUST have the Credential Format Identifier as a key, and the value MUST be an object consisting of the following name/value pairs:
 
-* `issuerauth_alg_values`: OPTIONAL. A non-empty array containing cryptographic algorithm identifiers. The Credential MUST be considered to fulfill the requirement(s) expressed in this parameter if one of the following is true: 1) The value in the array matches the 'alg' value in the IssuerAuth COSE header. 2) The value in the array is a fully specified algorithm according to [@!I-D.ietf-jose-fully-specified-algorithms] and the combination of the `alg` value in the `IssuerAuth` COSE header and the curve used by the signing key of the COSE structure matches the combination of the algorithm and curve identified by the fully specified algorithm. As an example, if the `IssuerAuth` structure contains an `alg` header with value `-7` (which stands for ECDSA with SHA-256 in [@IANA.COSE]) and is signed by a P-256 key, then it matches an `issuerauth_alg_values` element of `-7` and `-9` (which stands for ECDSA using P-256 curve and SHA-256 in [@!I-D.ietf-jose-fully-specified-algorithms]).
-* `deviceauth_alg_values`: OPTIONAL. A non-empty array containing cryptographic algorithm identifiers. The Credential MUST be considered to fulfill the requirement(s) expressed in this parameter if one of the following is true: 1) The value in the array matches the 'alg' value in the `DeviceSignature` or `DeviceMac` COSE header. 2) The value in the array is a fully-specified algorithm according to [@!I-D.ietf-jose-fully-specified-algorithms] and the combination of the `alg` value in the `DeviceSignature` COSE header and the curve used by the signing key of the COSE structure matches the combination of the algorithm and curve identified by the fully-specified algorithm. 3) The `alg` of the `DeviceMac` COSE header is `HMAC 256/256` (as described in Section 9.1.3.5 of [@ISO.18013-5]) and the curve of the device key (from Table 22 of [@ISO.18013-5]) matches a value in the array using the identifiers defined in the following table:
+* `issuerauth_alg_values`: OPTIONAL. A non-empty array containing cryptographic algorithm identifiers. The Credential MUST be considered to fulfill the requirement(s) expressed in this parameter if one of the following is true: 1) The value in the array matches the 'alg' value in the IssuerAuth COSE header. 2) The value in the array is a fully specified algorithm according to [@!RFC9864] and the combination of the `alg` value in the `IssuerAuth` COSE header and the curve used by the signing key of the COSE structure matches the combination of the algorithm and curve identified by the fully specified algorithm. As an example, if the `IssuerAuth` structure contains an `alg` header with value `-7` (which stands for ECDSA with SHA-256 in [@IANA.COSE]) and is signed by a P-256 key, then it matches an `issuerauth_alg_values` element of `-7` and `-9` (which stands for ECDSA using P-256 curve and SHA-256 in [@!RFC9864]).
+* `deviceauth_alg_values`: OPTIONAL. A non-empty array containing cryptographic algorithm identifiers. The Credential MUST be considered to fulfill the requirement(s) expressed in this parameter if one of the following is true: 1) The value in the array matches the 'alg' value in the `DeviceSignature` or `DeviceMac` COSE header. 2) The value in the array is a fully-specified algorithm according to [@!RFC9864] and the combination of the `alg` value in the `DeviceSignature` COSE header and the curve used by the signing key of the COSE structure matches the combination of the algorithm and curve identified by the fully-specified algorithm. 3) The `alg` of the `DeviceMac` COSE header is `HMAC 256/256` (as described in Section 9.1.3.5 of [@ISO.18013-5]) and the curve of the device key (from Table 22 of [@ISO.18013-5]) matches a value in the array using the identifiers defined in the following table:
 
 | Algorithm Name | Algorithm Value |
 |:--- |:--- |
@@ -3293,9 +3290,9 @@ CBOR diagnostic:
 
 This section defines how Credentials complying with [@!I-D.ietf-oauth-sd-jwt-vc] can be presented to the Verifier using this specification.
 
-A claim (including an array element) is a Selectively Disclosable Claim if it is contained in a Disclosure as defined in [@!I-D.ietf-oauth-selective-disclosure-jwt]. When a Selectively Disclosable Claim nested in a selectively disclosable object or array is selected, the Disclosures of all parent objects or arrays of that claim are necessary to process it and are therefore also included in the Presentation, together with any claims in those Disclosures that do not have a Disclosure of their own, as described in [@!I-D.ietf-oauth-selective-disclosure-jwt]. Claims that are contained in plaintext in the Issuer-signed JWT are not Selectively Disclosable Claims and are always included in a Presentation.
+A claim (including an array element) is a Selectively Disclosable Claim if it is contained in a Disclosure as defined in [@!RFC9901]. When a Selectively Disclosable Claim nested in a selectively disclosable object or array is selected, the Disclosures of all parent objects or arrays of that claim are necessary to process it and are therefore also included in the Presentation, together with any claims in those Disclosures that do not have a Disclosure of their own, as described in [@!RFC9901]. Claims that are contained in plaintext in the Issuer-signed JWT are not Selectively Disclosable Claims and are always included in a Presentation.
 
-If `require_cryptographic_holder_binding` is set to `true` in the Credential Query, the Wallet MUST return an SD-JWT [@!I-D.ietf-oauth-selective-disclosure-jwt] with a Key Binding JWT (SD-JWT+KB) as the Verifiable Presentation. SD-JWTs that do not support Holder Binding (i.e., do not have a `cnf` Claim) cannot be returned in this case.
+If `require_cryptographic_holder_binding` is set to `true` in the Credential Query, the Wallet MUST return an SD-JWT [@!RFC9901] with a Key Binding JWT (SD-JWT+KB) as the Verifiable Presentation. SD-JWTs that do not support Holder Binding (i.e., do not have a `cnf` Claim) cannot be returned in this case.
 If `require_cryptographic_holder_binding` is set to `false`, an SD-JWT without the Key Binding JWT MAY be returned.
 
 ### Format Identifier
@@ -3365,8 +3362,8 @@ The following is one profile that can be included in a transaction data type spe
 
 The `vp_formats_supported` parameter of the Verifier metadata or Wallet metadata MUST have the Credential Format Identifier as a key, and the value MUST be an object consisting of the following name/value pairs:
 
-* `sd-jwt_alg_values`: OPTIONAL. A non-empty array containing fully-specified identifiers of cryptographic algorithms (as defined in [@!I-D.ietf-jose-fully-specified-algorithms]) supported for an Issuer-signed JWT of an SD-JWT.
-* `kb-jwt_alg_values`: OPTIONAL. A non-empty array containing fully-specified identifiers of cryptographic algorithms (as defined in [@!I-D.ietf-jose-fully-specified-algorithms]) supported for a Key Binding JWT (KB-JWT).
+* `sd-jwt_alg_values`: OPTIONAL. A non-empty array containing fully-specified identifiers of cryptographic algorithms (as defined in [@!RFC9864]) supported for an Issuer-signed JWT of an SD-JWT.
+* `kb-jwt_alg_values`: OPTIONAL. A non-empty array containing fully-specified identifiers of cryptographic algorithms (as defined in [@!RFC9864]) supported for a Key Binding JWT (KB-JWT).
 
 The following is a non-normative example of `client_metadata` request parameter value in a request to present an IETF SD-JWT VC.
 
@@ -3389,7 +3386,7 @@ Note: A Wallet can infer that a Credential satisfies the `vct_values` parameter 
 
 ### Presentation Response
 
-Each Presentation is represented as a string containing an SD-JWT or SD-JWT+KB in the compact serialized format defined in Section 4 of [@!I-D.ietf-oauth-selective-disclosure-jwt]. The JWS JSON Serialization defined in Section 8 of [@!I-D.ietf-oauth-selective-disclosure-jwt] MUST NOT be used with the `dc+sd-jwt` Credential Format Identifier.
+Each Presentation is represented as a string containing an SD-JWT or SD-JWT+KB in the compact serialized format defined in Section 4 of [@!RFC9901]. The JWS JSON Serialization defined in Section 8 of [@!RFC9901] MUST NOT be used with the `dc+sd-jwt` Credential Format Identifier.
 
 A non-normative example DCQL query using the SD-JWT VC format is shown in (#dcql_query_example).
 The respective response is shown in (#response_dcql_query).
@@ -3453,7 +3450,7 @@ The following payload would be used in the SD-JWT after encoding the payload abo
 
 <{{examples/sd_jwt_vcld/01/sd_jwt_payload.json}}
 
-Note: The decision which claims to make selectively disclosable is up to the Issuer of the Credential. Considerations can be found in Section 6 and Section 9.7 of [@!I-D.ietf-oauth-selective-disclosure-jwt].
+Note: The decision which claims to make selectively disclosable is up to the Issuer of the Credential. Considerations can be found in Section 6 and Section 9.7 of [@!RFC9901].
 
 # Combining this specification with SIOPv2
 
@@ -3789,6 +3786,9 @@ The technology described in this specification was made available from contribut
 
    -01
 
+   * Update Fully-Specified Algorithms for JOSE and COSE reference to RFC 9864 and remove it from the list of pre-final specifications
+   * Update SD-JWT reference to RFC 9901 and remove it from the list of pre-final specifications
+   * Update OpenID Federation 1.0 reference to the final specification and remove it from the list of pre-final specifications
    * Make the reference to SIOPv2 informative; `vp_token id_token` is now defined in terms of an ID Token per OpenID Connect Core or an extension of it such as SIOPv2; link the `aud` Static Discovery rule to the Static Configuration Values section; fix the `id_token_type` value in the SIOPv2 example
    * Clarify that a Wallet terminating request processing does not return a response to the Verifier
    * Clarify that a Wallet rejecting a request containing an unsupported `transaction_data` parameter uses the `invalid_transaction_data` error code if it returns an error response
